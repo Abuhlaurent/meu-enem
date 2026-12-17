@@ -1,0 +1,13 @@
+# dados brutos (grandes e, no caso do Sisu, com dados pessoais)
+dados/
+*.zip
+*.pkl
+*.xlsx
+*.parcial
+chamada_regular_*
+base_tratada_*
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
