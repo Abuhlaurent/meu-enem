@@ -18,7 +18,7 @@ Site aberto para quem fez o Enem 2026: você digita quantos acertou em cada áre
 | **Acertos × pontos** | Para cada ano e área, a nota que cada número de acertos rendeu (mediana e faixa de 80% dos candidatos). |
 | **Entre anos** | A mesma comparação lado a lado, mostrando que prova foi mais fácil ou mais difícil. |
 
-Tem tema claro e escuro, funciona no celular e não envia nada para servidor nenhum: as contas rodam no seu navegador, e os acertos digitados ficam salvos só nele.
+Tem tema claro e escuro, funciona no celular e não envia nada para servidor nenhum: as contas rodam no seu navegador, e os acertos digitados ficam salvos só nele. A única chamada externa é o contador de visitantes do topo, que recebe só "+1" (detalhes na [metodologia](METODOLOGIA.md#6-privacidade)).
 
 ## Quanto dá para confiar
 

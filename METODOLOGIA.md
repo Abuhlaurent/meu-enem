@@ -108,3 +108,4 @@ O site compara essa média com o corte de 2026:
 - Os microdados do Enem são anônimos.
 - O arquivo da chamada regular do Sisu 2022/1 traz dados pessoais. O `sisu.py` lê e descarta essas colunas, guardando só contagens e medianas por curso e modalidade. Nada por candidato vai para o site ou para o repositório.
 - O site não envia nada a servidor. Os acertos digitados ficam no `localStorage` do navegador de quem usa.
+- O contador de visitantes no topo é a única chamada externa. Na primeira visita de cada navegador, o site pede ao [Abacus](https://abacus.jasoncameron.dev), um contador público e gratuito, que some 1 a um número. Nas visitas seguintes, só lê o número. Não vai nota, acerto, cookie nem identificação; o Abacus guarda só o total. A marca de "já contei este navegador" fica no `localStorage`.
