@@ -47,16 +47,25 @@ Para cada ano e área, a nota oficial de **todos** os presentes foi agrupada pel
 
 A mesma quantidade de acertos dá notas diferentes porque a TRI pesa *quais* questões você acertou: quem acerta as fáceis e erra as difíceis tem um padrão coerente e ganha mais do que quem acerta difíceis "no chute".
 
-**Para o Enem 2026** os parâmetros das questões ainda não foram publicados. A nota de cada área é estimada pela **média das medianas de 2020 a 2025** para aquele número de acertos. A faixa mostrada embaixo vai do menor p25 ao maior p75 desses anos.
+**Para o Enem 2026** os parâmetros das questões ainda não foram publicados. A nota de cada área é estimada pelas medianas de 2020 a 2025 para aquele número de acertos:
 
-**Quanto erra.** Testado com amostras de candidatos reais, prevendo a nota de cada um só pelos acertos:
+- **Natureza, Humanas e Matemática:** média simples dos seis anos.
+- **Linguagens:** média com peso que cai pela metade a cada ano. A nota por acerto vem caindo (40 acertos valiam 738 em 2020 e 683 em 2025), e a média simples superestimava.
+- **Topo da tabela:** quando um ano não teve gente suficiente num número de acertos, entra a variação dos outros anos, e não a média crua.
 
-| | Natureza | Humanas | Linguagens | Matemática | Média das 4 |
-|---|---|---|---|---|---|
-| Tabela do mesmo ano | 24,3 | 15,4 | 13,0 | 30,6 | 12,3 |
-| Tabela dos outros anos (o caso de 2026) | 27,2 | 24,5 | 19,3 | 35,4 | 15,1 |
+**Quanto erra.** O teste imita o caso real: cada ano, de 2022 a 2025, é previsto só com os anos **anteriores** ([`scripts/margem3.py`](scripts/margem3.py)). Erro médio absoluto, em pontos:
 
-Erro médio absoluto, em pontos. Na média das quatro áreas, 9 em cada 10 ficam dentro de ±31 pontos. Um modelo que usa os acertos das quatro áreas juntas não melhorou nada (15,2). O limite é a falta dos parâmetros das questões, não o método. Detalhes: [`resultados/margem.csv`](resultados/margem.csv).
+| | Natureza | Humanas | Linguagens | Matemática | Média das 4 | Média com redação |
+|---|---|---|---|---|---|---|
+| Média simples dos anos | 28,9 | 26,4 | 21,6 | 38,5 | 16,2 | 12,9 |
+| **Conta atual** | 28,9 | 26,4 | **19,2** | 38,5 | **15,5** | **12,4** |
+| Se já houvesse a tabela do próprio ano | 24,7 | 14,4 | 11,8 | 31,9 | 12,4 | |
+
+A última linha é o piso de qualquer método que só conheça a quantidade de acertos.
+
+**Margem.** A margem mostrada é a que cobriu 7 em cada 10 candidatos no teste. Ela depende dos pesos do curso: cerca de ±16 com pesos iguais, ±20 num curso de exatas com peso alto em Matemática, ±20 sem a redação. É uma média entre anos: em 2023, uma prova atípica de Humanas, a cobertura caiu para 50% (23% com peso alto em Humanas). Para quem tem média acima de 700, com pesos iguais, ela cobre menos: cerca de 58%. Com uma área só preenchida, vale a margem daquela área.
+
+**O que foi testado e não entrou.** Separar inglês de espanhol não mudou o erro. Usar os acertos das outras áreas melhora cada área em até 3 pontos, mas piora a média das quatro ao prever anos futuros (16,1 contra 15,5). Dados: [`resultados/margem_futuro.csv`](resultados/margem_futuro.csv), [`resultados/estimativa_2026.csv`](resultados/estimativa_2026.csv).
 
 ## 3. Notas de corte do Sisu
 
@@ -99,9 +108,9 @@ Em média 78%, com largura mediana de ±29 pontos. Os anos de 73% são anos de m
 Cada curso define pesos para Linguagens, Humanas, Natureza, Matemática e Redação. A nota do Sisu é a média ponderada. Os pesos vêm dos dados abertos do Sisu (2020 a 2023, o mais recente de cada curso); cursos sem esse dado aparecem com "pesos iguais", e os pesos reais podem ser outros.
 
 O site compara essa média com o corte de 2026:
-- **acima**: mais de 15 pontos acima do corte;
-- **perto**: até 15 pontos para mais ou para menos (o erro típico da estimativa — aqui não dá para cravar);
-- **abaixo**: mais de 15 pontos abaixo.
+- **acima**: passa do corte por mais do que a margem daquele curso;
+- **perto**: a diferença cabe na margem (aqui não dá para cravar);
+- **abaixo**: fica abaixo do corte por mais do que a margem.
 
 ## 6. Privacidade
 

@@ -23,7 +23,7 @@ Tem tema claro e escuro, funciona no celular e não envia nada para servidor nen
 ## Quanto dá para confiar
 
 - **A conta da TRI é a mesma do Inep.** Recalculada para cerca de 25 mil candidatos por área e ano (2020–2025), bateu com a nota oficial com correlação de 1,00000 e erro médio de 0,03 ponto.
-- **A estimativa pelos acertos tem margem.** Sem os parâmetros das questões de 2026 (que o Inep só publica com os microdados), a nota de cada área sai com erro típico de 13 a 35 pontos, e a média das quatro áreas com cerca de ±15.
+- **A estimativa pelos acertos tem margem.** Sem os parâmetros das questões de 2026 (que o Inep só publica com os microdados), a nota de cada área sai com erro médio de 19 a 39 pontos. Na média com a redação o erro médio é de 12 pontos, e 7 em cada 10 candidatos ficam dentro de ±16.
 - **A previsão de corte para 2027 também.** Testada contra os anos de 2022 a 2026, a faixa mostrada acertou cerca de 78% dos cursos. Em 2026 o MEC passou a aceitar a melhor nota das três últimas edições do Enem, e os cortes subiram em média 26 pontos; nenhuma tendência anterior previa isso.
 
 Os detalhes, números e testes estão em **[METODOLOGIA.md](METODOLOGIA.md)**.
@@ -32,7 +32,7 @@ Os detalhes, números e testes estão em **[METODOLOGIA.md](METODOLOGIA.md)**.
 
 1. **TRI refeita** a partir dos microdados do Enem (Inep): modelo logístico de 3 parâmetros, θ estimado por EAP com priori normal, escala de cada área. Script: [`scripts/tri.py`](scripts/tri.py).
 2. **Tabela acertos → nota** de todos os presentes, por ano e área ([`resultados/acertos_*.csv`](resultados)).
-3. **Margem de erro** de estimar a nota só pelos acertos, testando cada ano com as tabelas dos outros ([`scripts/margem.py`](scripts/margem.py), [`scripts/margem2.py`](scripts/margem2.py)).
+3. **Margem de erro** de estimar a nota só pelos acertos, testando cada ano com as tabelas dos outros ([`scripts/margem.py`](scripts/margem.py), [`scripts/margem2.py`](scripts/margem2.py), [`scripts/amostra.py`](scripts/amostra.py), [`scripts/margem3.py`](scripts/margem3.py), que gera a conta usada no site).
 4. **Notas de corte do Sisu 2019–2026**, das planilhas oficiais do MEC, e teste das regras de previsão ([`scripts/cortes.py`](scripts/cortes.py)).
 5. **Pesos por curso e perfil dos aprovados**, dos dados abertos do Sisu, agregados por curso e modalidade sem guardar dado pessoal ([`scripts/sisu.py`](scripts/sisu.py)).
 6. **Tudo junto** num arquivo de dados para o site ([`scripts/montar_dados.py`](scripts/montar_dados.py) → [`docs/painel_dados.js`](docs)).
@@ -53,6 +53,8 @@ python scripts/baixar.py           # microdados do Inep e planilhas do Sisu em d
 python scripts/tri.py 2025         # repita para 2020 a 2025
 python scripts/sisu.py             # precisa dos arquivos de dados/sisu (veja abaixo)
 python scripts/cortes.py
+python scripts/amostra.py          # sorteia candidatos de cada ano
+python scripts/margem3.py          # estimativa de 2026 e margem de erro
 python scripts/montar_dados.py     # gera docs/painel_dados.js
 ```
 

@@ -17,6 +17,12 @@ for (ano, area), g in acertos.groupby(["ano", "area"]):
     tri.setdefault(str(ano), {})[area] = g[["acertos", "n", "p10", "p25", "p50", "p75", "p90"]].values.tolist()
 valid = val[["ano", "area", "n", "correlacao", "erro_medio_apos_escala", "escala_a", "escala_b"]].values.tolist()
 
+# estimativa de 2026 e margem (margem3.py)
+e26 = pd.read_csv(S / "estimativa_2026.csv")
+est = {a: g.sort_values("acertos")[["nota", "margem"]].values.tolist() for a, g in e26.groupby("area")}
+cov = pd.read_csv(S / "margem_cov.csv", index_col=0)
+erro = {"Z": float(cov.Z.iloc[0]), "M": {a: {b: float(cov.loc[a, b]) for b in cov.index} for a in cov.index}}
+
 # --- Sisu ---
 d = pd.read_csv(S / "sisu_agregado.csv", low_memory=False)
 d["SIGLA_IES"] = d["SIGLA_IES"].fillna("")
@@ -67,7 +73,7 @@ for (cod, amp, mod), g in cs.groupby(["CO_IES_CURSO", "AMPLA", "DS_MOD_CONCORREN
 mf = pd.read_csv(S / "cortes_margem_faixas.csv")
 margem = {f"{r.fc}|{r.fv}": [round(r.p50, 1), round(r.p80, 1), int(r.n)] for r in mf.itertuples(index=False)}
 
-dados = {"tri": tri, "validacao": valid, "ies": ies_nomes, "mods": mods, "cursos": cursos, "regs": regs,
+dados = {"tri": tri, "est": est, "erro": erro, "validacao": valid, "ies": ies_nomes, "mods": mods, "cursos": cursos, "regs": regs,
          "modsC": mods_c, "cortes": cortes, "margem": margem}
 txt = "window.DADOS=" + json.dumps(dados, ensure_ascii=False, separators=(",", ":")) + ";"
 (Path(__file__).resolve().parents[1] / "docs" / "painel_dados.js").write_text(txt, encoding="utf-8")

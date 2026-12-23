@@ -186,7 +186,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:30px 0 0}
 <button class="btn" id="verCursos">Ver os cursos →</button>
 </div>
 </div>
-<p class="calma" id="calma">Isto é uma estimativa, não o resultado oficial. Com o mesmo número de acertos a nota muda conforme <i>quais</i> questões você acertou, então a conta mostra o que aconteceu com quem acertou o mesmo tanto nos últimos seis anos. Use para se planejar com calma: o número oficial vem do Inep.</p>
+<p class="calma" id="calma">Isto é uma estimativa, não o resultado oficial. Com o mesmo número de acertos a nota muda conforme <i>quais</i> questões você acertou, então a conta mostra o que aconteceu com quem acertou o mesmo tanto nos últimos seis anos. Nos testes, 7 em cada 10 candidatos ficaram dentro da margem. Use para se planejar com calma: o número oficial vem do Inep.</p>
 </div>
 </section>
 
@@ -254,7 +254,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:30px 0 0}
 
 <footer>Estimativa independente, sem ligação com o Inep ou o MEC. Dados: microdados do Enem 2020–2025 (Inep) e relatórios do Sisu 2019–2026 (MEC).<br><a href="https://github.com/Abuhlaurent/meu-enem" style="color:inherit">Código aberto no GitHub</a> · <a href="https://github.com/Abuhlaurent/meu-enem/blob/main/METODOLOGIA.md" style="color:inherit">Como foi feito</a></footer>
 </main>
-<script src="painel_dados.js"></script>
+<script src="painel_dados.js?v=20261223"></script>
 <script>
 const D=window.DADOS, $=id=>document.getElementById(id);
 const AREAS={CN:"Natureza",CH:"Humanas",LC:"Linguagens",MT:"Matemática"};
@@ -308,7 +308,7 @@ function filtra(){
   let insc=rs.reduce((s,r)=>s+r[4],0),vag=rs.reduce((s,r)=>s+(r[5]||0),0);
   if(ca){ca[2].forEach(y=>{if(y[3]&&y[2]){insc+=y[3];vag+=y[2]}})}
   const ult=ca?ca[2][ca[2].length-1]:null;
-  if(MINHA&&$("fAlc").checked){const n=notaNoCurso(i);if(n==null||!ult||n-ult[1]<-MARG)return}
+  if(MINHA&&$("fAlc").checked){const n=notaNoCurso(i);if(n==null||!ult||n-ult[1]<-margemCurso(i))return}
   const n=MINHA?notaNoCurso(i):null;
   out.push([i,vag?insc/vag:null,ult?ult[1]:null,ult?ult[0]:null,n,(n!=null&&ult)?n-ult[1]:null]);
  });
@@ -368,7 +368,7 @@ function desenhaCortes(i,fm){
  const prox=u[0]+1, cs=a[2].map(y=>y[1]);
  const mud=cs.slice(1).map((v,k)=>Math.abs(v-cs[k])), vol=mud.reduce((p,q)=>p+q,0)/Math.max(mud.length,1);
  const propria=a[2].length>=3, m80=propria?Math.max(2*vol,5):(mg?mg[1]:null);
- const mn=MINHA?notaNoCurso(i):null,dd=mn!=null?mn-prev:null,cc=dd==null?"":dd>MARG?"ok":dd<-MARG?"bx":"meio";
+ const mn=MINHA?notaNoCurso(i):null,dd=mn!=null?mn-prev:null,mgc=margemCurso(i),cc=dd==null?"":dd>mgc?"ok":dd<-mgc?"bx":"meio";
  $("dPrev").innerHTML=(mn!=null?`<div class="kpi"><span>Sua nota neste curso</span><b>${fmt(mn,1)}</b></div><div class="kpi"><span>Distância do corte ${u[0]}</span><b class="st ${cc}">${dd>0?"+":""}${fmt(dd,1)}</b></div>`:"")+`<div class="kpi"><span>Previsão Sisu ${prox} (ampla)</span><b>${fmt(prev,1)}</b></div>`+
   (m80!=null?`<div class="kpi"><span>Faixa provável (≈ 8 em 10)</span><b>${fmt(prev-m80,0)} – ${fmt(prev+m80,0)}</b></div>`:"")+
   `<div class="kpi"><span>Corte variou (${a[2][0][0]}–${u[0]})</span><b>${fmt(Math.min(...cs),0)} – ${fmt(Math.max(...cs),0)}</b></div>`+
@@ -379,12 +379,19 @@ function desenhaCortes(i,fm){
   (u[0]<2026?` Este curso não tem corte de 2026; a previsão é para o ano seguinte ao último corte.`:` A regra das três edições do Enem continua no Sisu 2027 se o edital mantiver; o corte de 2026 já está nesse regime.`);
 }
 // sua nota
-const MARG=15; // erro tipico da media ponderada medido com as tabelas de outros anos
+// margem em que cairam 7 de cada 10 candidatos, prevendo cada ano so com os anteriores (scripts/margem3.py)
+function margem(w){ // w = pesos L,CH,CN,M,R; a redacao e exata, nao soma erro
+ const v=MINHA&&{LC:MINHA.LC,CH:MINHA.CH,CN:MINHA.CN,MT:MINHA.MT},W={LC:w[0],CH:w[1],CN:w[2],MT:w[3]};if(!v)return 0;
+ const as=Object.keys(W).filter(a=>v[a]!=null);let s=0,sw=as.reduce((p,a)=>p+W[a],0)+(MINHA.RED!=null?w[4]:0);
+ as.forEach(a=>as.forEach(b=>s+=W[a]*W[b]*D.erro.M[a][b]));
+ if(as.length==1&&MINHA.k)return sw?W[as[0]]*D.est[as[0]][MINHA.k[as[0]]][1]/sw:0; // uma area so: a margem dela
+ return sw?D.erro.Z*Math.sqrt(s)/sw:0;
+}
+function margemCurso(i){return margem(pesosCurso(i)||[1,1,1,1,1])}
 let MINHA=null;
 function estArea(a,k){
- const rs=anos.map(y=>((D.tri[y]||{})[a]||[]).find(r=>r[0]==k)).filter(Boolean);
- if(!rs.length)return null;
- return [rs.reduce((p,r)=>p+r[4],0)/rs.length,Math.min(...rs.map(r=>r[3])),Math.max(...rs.map(r=>r[5]))];
+ const r=(D.est[a]||[])[k];
+ return r?[r[0],r[0]-r[1],r[0]+r[1]]:null;
 }
 const PESOS=new Map();
 function pesosCurso(i){if(PESOS.has(i))return PESOS.get(i);const p=pesosCurso0(i);PESOS.set(i,p);return p}
@@ -402,27 +409,27 @@ function celMinha(i,corte){
  const n=notaNoCurso(i);if(n==null)return "<td>—</td><td>—</td>";
  const p=pesosCurso(i),tag=p?"":"<small class=nota style=\"display:block;font-weight:400\">pesos iguais</small>";
  if(corte==null)return `<td><b>${fmt(n,1)}</b>${tag}</td><td>—</td>`;
- const d=n-corte,c=d>MARG?"ok":d<-MARG?"bx":"meio",txt=d>MARG?"acima":d<-MARG?"abaixo":"perto";
+ const d=n-corte,m=margemCurso(i),c=d>m?"ok":d<-m?"bx":"meio",txt=d>m?"acima":d<-m?"abaixo":"perto";
  return `<td><b>${fmt(n,1)}</b>${tag}</td><td class="st ${c}">${d>0?"+":""}${fmt(d,1)}<small>${txt}</small></td>`;
 }
 function calcMinha(){
  const g=id=>{const v=$(id).value;return v===""?null:+v};
  const ac={CN:g("aCN"),CH:g("aCH"),LC:g("aLC"),MT:g("aMT")},red=g("aRED");
  localStorage.setItem("enem2026",JSON.stringify({ac,red}));
- const est={};
+ const est={},ks={};
  Object.keys(AREAS).forEach(a=>{const el=$("e"+a);if(ac[a]==null){el.innerHTML="";return}
-  const k=Math.max(0,Math.min(45,Math.round(ac[a])));const e=estArea(a,k);if(!e){el.innerHTML="";return}est[a]=e[0];
+  const k=Math.max(0,Math.min(45,Math.round(ac[a])));const e=estArea(a,k);if(!e){el.innerHTML="";return}est[a]=e[0];ks[a]=k;
   el.innerHTML=`≈ <b>${fmt(e[0],0)}</b> pontos<em>${fmt(e[1],0)} a ${fmt(e[2],0)}</em>`});
  $("eRED").innerHTML=red!=null?`<b>${fmt(red,0)}</b> pontos<em>nota exata</em>`:"";
- MINHA=Object.keys(est).length?{CN:est.CN??null,CH:est.CH??null,LC:est.LC??null,MT:est.MT??null,RED:red}:null;
+ MINHA=Object.keys(est).length?{CN:est.CN??null,CH:est.CH??null,LC:est.LC??null,MT:est.MT??null,RED:red,k:ks}:null;
  $("chkAlc").hidden=!MINHA;$("resumo").hidden=!MINHA;
  if(MINHA){
   const vs=[est.CN,est.CH,est.LC,est.MT,red].filter(v=>v!=null);
-  $("media").innerHTML=`${fmt(vs.reduce((p,q)=>p+q,0)/vs.length,0)}<small>± ${MARG}</small>`;
+  $("media").innerHTML=`${fmt(vs.reduce((p,q)=>p+q,0)/vs.length,0)}<small>± ${fmt(margem([1,1,1,1,1]),0)}</small>`;
   $("mediaNota").textContent=(vs.length<5?`Média das ${vs.length} notas preenchidas`+(red==null?", sem a redação":"")+". ":"Média simples das 5 notas. ")+"Cada curso pesa as áreas de um jeito, então a nota que vale no Sisu muda de curso para curso.";
   let ok=0,meio=0,bx=0;
   D.cursos.forEach((c,i)=>{const ca=(D.cortes[i]||[]).find(x=>x[1]==1);if(!ca)return;const u=ca[2][ca[2].length-1];if(u[0]!=2026)return;
-   const n=notaNoCurso(i);if(n==null)return;const d=n-u[1];if(d>MARG)ok++;else if(d<-MARG)bx++;else meio++});
+   const n=notaNoCurso(i);if(n==null)return;const d=n-u[1],m=margemCurso(i);if(d>m)ok++;else if(d<-m)bx++;else meio++});
   $("alcance").innerHTML=`<div class="pill ok"><b>${fmt(ok)}</b><span>cursos acima do corte</span></div><div class="pill meio"><b>${fmt(meio)}</b><span>perto, dá para tentar</span></div><div class="pill bx"><b>${fmt(bx)}</b><span>abaixo</span></div>`;
  }
  filtra();
